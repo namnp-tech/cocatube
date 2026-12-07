@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CocaTube</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%23ff3d6e'/><path d='M9 7l8 5-8 5z' fill='white'/></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="thanh-tren">
+    <div class="trai">
+      <button class="nut-icon" id="nutMenu" aria-label="Mở menu">☰</button>
+      <a href="#" class="logo" id="logo">
+        <span class="logo-hinh">▶</span><span>Coca<b>Tube</b></span>
+      </a>
+    </div>
+    <form class="tim-kiem" id="formTim" role="search">
+      <input id="oTim" type="search" placeholder="Tìm video..." autocomplete="off">
+      <button type="submit" aria-label="Tìm">🔍</button>
+    </form>
+    <div class="phai">
+      <button class="nut-icon" id="nutGiaoDien" aria-label="Đổi sáng/tối" title="Đổi sáng/tối">🌙</button>
+      <button class="nut-them" id="nutThem">＋ <span>Thêm video</span></button>
+      <div class="avatar" title="Coca">C</div>
+    </div>
+  </header>
+
+  <aside class="thanh-ben" id="thanhBen">
+    <a class="muc-ben dang-chon" data-di="trang-chu">🏠 <span>Trang chủ</span></a>
+    <a class="muc-ben" data-di="yeu-thich">❤️ <span>Yêu thích</span></a>
+    <hr>
+    <p class="tieu-de-ben">Danh mục</p>
+    <nav id="dsDanhMucBen"></nav>
+  </aside>
+  <div class="man-che" id="manChe"></div>
+
+  <main class="noi-dung" id="noiDung">
+    <div class="thanh-chip" id="thanhChip"></div>
+    <div id="khuTrangChu"></div>
+    <section id="khuXem" class="khu-xem" hidden>
+      <div class="cot-chinh">
+        <div class="khung-video"><iframe id="khungPhat" title="Trình phát video" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+        <h1 id="tenDangXem"></h1>
+        <div class="dong-thong-tin">
+          <div class="kenh"><div class="avatar nho" id="avKenh"></div><div><b id="kenhDangXem"></b><small id="dmDangXem"></small></div></div>
+          <div class="nhom-nut">
+            <button class="nut-tron" id="nutThich">🤍 Yêu thích</button>
+            <button class="nut-tron" id="nutQuayLai">← Về trang chủ</button>
+          </div>
+        </div>
+      </div>
+      <aside class="cot-phu">
+        <h3>Video tiếp theo</h3>
+        <div id="dsTiepTheo"></div>
+      </aside>
+    </section>
+  </main>
+
+  <button class="nut-len" id="nutLen" aria-label="Lên đầu trang" title="Lên đầu trang">↑</button>
+
+  <dialog id="hopThem">
+    <form method="dialog" id="formThem">
+      <h2>Thêm video mới</h2>
+      <label>Link YouTube
+        <input id="oLink" required placeholder="https://www.youtube.com/watch?v=...">
+      </label>
+      <label>Tên video
+        <input id="oTen" placeholder="Để trống sẽ tự lấy tên">
+      </label>
+      <label>Danh mục
+        <select id="oDanhMuc"></select>
+      </label>
+      <label id="nhanDmMoi" hidden>Tên danh mục mới
+        <input id="oDmMoi" placeholder="Ví dụ: Minecraft">
+      </label>
+      <p class="loi" id="loiThem"></p>
+      <div class="nhom-nut">
+        <button type="button" class="nut-tron" id="nutHuy">Huỷ</button>
+        <button type="submit" class="nut-them">Thêm</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="thong-bao" id="thongBao"></div>
+
+  <script src="videos.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
