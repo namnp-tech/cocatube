@@ -32,6 +32,10 @@
     <hr>
     <p class="tieu-de-ben">Danh mục</p>
     <nav id="dsDanhMucBen"></nav>
+    <div id="khuKhoiPhuc" hidden>
+      <hr>
+      <a class="muc-ben" id="nutKhoiPhuc">♻️ <span>Lấy lại video đã xoá</span><span class="so" id="soDaXoa"></span></a>
+    </div>
   </aside>
   <div class="man-che" id="manChe"></div>
 
@@ -40,12 +44,21 @@
     <div id="khuTrangChu"></div>
     <section id="khuXem" class="khu-xem" hidden>
       <div class="cot-chinh">
-        <div class="khung-video"><iframe id="khungPhat" title="Trình phát video" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+        <div class="khung-video">
+          <div id="khungPhat"></div>
+          <div class="loi-phat" id="loiPhat" hidden>
+            <div class="loi-phat-hinh">😿</div>
+            <p id="loiPhatChu">Video này không phát được ở đây.</p>
+            <a class="nut-them" id="linkYoutube" target="_blank" rel="noopener">▶ Xem trên YouTube</a>
+          </div>
+        </div>
         <h1 id="tenDangXem"></h1>
         <div class="dong-thong-tin">
           <div class="kenh"><div class="avatar nho" id="avKenh"></div><div><b id="kenhDangXem"></b><small id="dmDangXem"></small></div></div>
           <div class="nhom-nut">
             <button class="nut-tron" id="nutThich">🤍 Yêu thích</button>
+            <a class="nut-tron" id="nutMoYoutube" target="_blank" rel="noopener">↗ Mở trên YouTube</a>
+            <button class="nut-tron" id="nutXoaDangXem">🗑️ Xoá khỏi danh mục</button>
             <button class="nut-tron" id="nutQuayLai">← Về trang chủ</button>
           </div>
         </div>
@@ -82,7 +95,7 @@
     </form>
   </dialog>
 
-  <div class="thong-bao" id="thongBao"></div>
+  <div class="thong-bao" id="thongBao"><span id="thongBaoChu"></span><button id="nutHoanTac" hidden>Hoàn tác</button></div>
 
   <script src="videos.js"></script>
   <script src="app.js"></script>

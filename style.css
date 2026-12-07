@@ -136,7 +136,18 @@ body.thu-gon .noi-dung { margin-left: 0; }
 /* Trang xem */
 .khu-xem { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 24px; padding-top: 16px; }
 .khung-video { aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #000; }
-.khung-video iframe { width: 100%; height: 100%; border: 0; }
+.khung-video { position: relative; }
+.khung-video iframe, #khungPhat { width: 100%; height: 100%; border: 0; display: block; }
+.loi-phat {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 10px; padding: 20px; text-align: center; color: #fff; background: #111;
+}
+.loi-phat-hinh { font-size: 56px; }
+.loi-phat p { margin: 0 0 6px; max-width: 460px; line-height: 1.5; }
+.loi-phat .nut-them { display: inline-flex; align-items: center; text-decoration: none; }
+a.nut-tron { display: inline-flex; align-items: center; text-decoration: none; color: var(--chu); }
+.thong-bao { display: flex; align-items: center; gap: 16px; }
+#nutHoanTac { border: 0; background: none; color: #ffb3c6; font-weight: 700; padding: 0; }
 .khu-xem h1 { font-size: 21px; margin: 14px 0 10px; }
 .dong-thong-tin { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
 .kenh { display: flex; gap: 12px; align-items: center; }

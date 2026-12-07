@@ -7,14 +7,19 @@
   const doc = (k, macDinh) => { try { return JSON.parse(localStorage.getItem(k)) ?? macDinh; } catch { return macDinh; } };
   const ghi = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
+  const KHOA_DA_XOA = "cocatube-da-xoa";
   let videoThem = doc(KHOA_THEM, []);      // [{id, ten, kenh, dm, dmTen}]
   let yeuThich = new Set(doc(KHOA_THICH, []));
+  let daXoa = new Set(doc(KHOA_DA_XOA, [])); // "danhmuc|id" của video có sẵn đã bị xoá
   let dangXem = null;
   let boLoc = "tat-ca";
 
   // ---------- Dữ liệu ----------
   function layDanhMuc() {
-    const ds = DANH_MUC_MAC_DINH.map((d) => ({ ...d, videos: d.videos.map((v) => ({ ...v, dm: d.id })) }));
+    const ds = DANH_MUC_MAC_DINH.map((d) => ({
+      ...d,
+      videos: d.videos.filter((v) => !daXoa.has(d.id + "|" + v.id)).map((v) => ({ ...v, dm: d.id }))
+    }));
     for (const v of videoThem) {
       let d = ds.find((x) => x.id === v.dm);
       if (!d) { d = { id: v.dm, ten: v.dmTen || v.dm, bieuTuong: "⭐", videos: [] }; ds.push(d); }
@@ -44,7 +49,7 @@
         <img loading="lazy" src="${anh(v.id)}" alt="">
         <div class="phat">▶</div>
         <button class="the-tim" title="Yêu thích">${yeuThich.has(v.id) ? "❤️" : "🤍"}</button>
-        ${v.cuaToi ? '<button class="the-tim the-xoa" title="Xoá video này">🗑️</button>' : ""}
+        <button class="the-tim the-xoa" title="Xoá khỏi danh mục">🗑️</button>
       </div>
       <div class="thong-tin">
         <div class="avatar nho" style="background:${mauKenh(v.kenh)}">${thoat(chuCai(v.kenh))}</div>
@@ -52,16 +57,30 @@
       </div>`;
     el.addEventListener("click", () => moVideo(v.id));
     el.querySelector(".the-tim").addEventListener("click", (e) => { e.stopPropagation(); doiYeuThich(v.id); });
-    const xoa = el.querySelector(".the-xoa");
-    if (xoa) xoa.addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (!confirm(`Xoá video "${v.ten}"?`)) return;
-      videoThem = videoThem.filter((x) => !(x.id === v.id && x.dm === v.dm));
-      ghi(KHOA_THEM, videoThem);
-      veTatCa();
-      bao("Đã xoá video");
-    });
+    el.querySelector(".the-xoa").addEventListener("click", (e) => { e.stopPropagation(); xoaVideo(v); });
     return el;
+  }
+
+  // Xoá video khỏi danh mục (có nút Hoàn tác)
+  function xoaVideo(v) {
+    const dmTen = layDanhMuc().find((d) => d.id === v.dm)?.ten || "";
+    if (!confirm(`Xoá "${v.ten}" khỏi danh mục "${dmTen}"?`)) return;
+    let hoanTac;
+    if (v.cuaToi) {
+      const viTri = videoThem.findIndex((x) => x.id === v.id && x.dm === v.dm);
+      const ban = videoThem[viTri];
+      videoThem.splice(viTri, 1);
+      hoanTac = () => { videoThem.splice(viTri, 0, ban); ghi(KHOA_THEM, videoThem); };
+    } else {
+      const khoa = v.dm + "|" + v.id;
+      daXoa.add(khoa);
+      hoanTac = () => { daXoa.delete(khoa); ghi(KHOA_DA_XOA, [...daXoa]); };
+    }
+    ghi(KHOA_THEM, videoThem);
+    ghi(KHOA_DA_XOA, [...daXoa]);
+    if (dangXem && dangXem.id === v.id && dangXem.dm === v.dm) dongVideo();
+    veTatCa();
+    bao("Đã xoá video 🗑️", () => { hoanTac(); veTatCa(); bao("Đã lấy lại video"); });
   }
 
   function khuDanhMuc(id, tieuDe, videos) {
@@ -87,7 +106,7 @@
       a.innerHTML = `${d.bieuTuong} <span>${thoat(d.ten)}</span><span class="so">${d.videos.length}</span>`;
       nav.appendChild(a);
     }
-    document.querySelectorAll(".muc-ben").forEach((a) => {
+    document.querySelectorAll(".muc-ben[data-di]").forEach((a) => {
       a.classList.toggle("dang-chon", a.dataset.di === boLoc || (boLoc === "tat-ca" && a.dataset.di === "trang-chu"));
       a.onclick = () => {
         const di = a.dataset.di;
@@ -97,6 +116,11 @@
         else { chonBoLoc("tat-ca"); cuonToi(di); }
       };
     });
+  }
+
+  function veKhoiPhuc() {
+    $("#khuKhoiPhuc").hidden = daXoa.size === 0;
+    $("#soDaXoa").textContent = daXoa.size;
   }
 
   function veChip() {
@@ -141,6 +165,7 @@
 
   function veTatCa() {
     veThanhBen();
+    veKhoiPhuc();
     veChip();
     veTrangChu();
     if (dangXem) veKeBen();
@@ -165,7 +190,8 @@
     const v = tatCaVideo().find((x) => x.id === id);
     if (!v) return;
     dangXem = v;
-    $("#khungPhat").src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
+    phatVideo(id);
+    $("#linkYoutube").href = $("#nutMoYoutube").href = "https://www.youtube.com/watch?v=" + id;
     $("#tenDangXem").textContent = v.ten;
     $("#kenhDangXem").textContent = v.kenh || "";
     $("#dmDangXem").textContent = v.dmTen;
@@ -183,11 +209,71 @@
   function dongVideo(capNhatLink = true) {
     if (!dangXem) return;
     dangXem = null;
-    $("#khungPhat").src = "about:blank";
+    dungPhat();
     $("#khuXem").hidden = true;
     $("#khuTrangChu").hidden = false;
     $("#thanhChip").hidden = false;
     if (capNhatLink && location.hash) history.pushState(null, "", location.pathname);
+  }
+
+  // ---------- Trình phát (YouTube IFrame API, tự báo lỗi) ----------
+  let trinhPhat = null;
+  let apiSanSang = false;
+  let choApi = null;
+  window.onYouTubeIframeAPIReady = () => { apiSanSang = true; if (choApi) { const f = choApi; choApi = null; f(); } };
+  if (location.protocol !== "file:") {
+    const s = document.createElement("script");
+    s.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(s);
+  }
+
+  const LOI_PHAT = {
+    2: "Mã video không đúng. Hãy kiểm tra lại link.",
+    5: "Trình duyệt không phát được video này.",
+    100: "Video này đã bị xoá hoặc để riêng tư trên YouTube.",
+    101: "Video này không phát được trên trang khác (chủ kênh chặn, hoặc video không còn).",
+    150: "Video này không phát được trên trang khác (chủ kênh chặn, hoặc video không còn).",
+    153: "YouTube chặn trình phát vì trang đang được mở trực tiếp từ file trên máy."
+  };
+
+  function hienLoiPhat(chu) {
+    $("#loiPhatChu").textContent = chu + " Con vẫn xem được bằng nút bên dưới nhé.";
+    $("#loiPhat").hidden = false;
+  }
+
+  function dungPhat() {
+    choApi = null;
+    try { trinhPhat?.destroy(); } catch {}
+    trinhPhat = null;
+    $("#khungPhat").innerHTML = "";
+    $("#loiPhat").hidden = true;
+  }
+
+  function phatVideo(id) {
+    dungPhat();
+    if (location.protocol === "file:") {
+      hienLoiPhat("Trang đang được mở trực tiếp từ file trên máy nên YouTube không cho phát. Hãy mở trang bằng link https://namnp-tech.github.io/cocatube/.");
+      return;
+    }
+    const cho = document.createElement("div");
+    $("#khungPhat").appendChild(cho);
+    const taoBangApi = () => {
+      trinhPhat = new YT.Player(cho, {
+        host: "https://www.youtube-nocookie.com",
+        videoId: id,
+        width: "100%", height: "100%",
+        playerVars: { autoplay: 1, rel: 0, playsinline: 1, origin: location.origin },
+        events: { onError: (e) => hienLoiPhat(LOI_PHAT[e.data] || "Video này không phát được ở đây.") }
+      });
+    };
+    if (apiSanSang) { taoBangApi(); return; }
+    choApi = taoBangApi;
+    // Nếu không tải được API sau 4 giây thì dùng khung nhúng thường
+    setTimeout(() => {
+      if (choApi !== taoBangApi) return;
+      choApi = null;
+      cho.outerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1" title="Trình phát video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+    }, 4000);
   }
 
   function veKeBen() {
@@ -270,12 +356,15 @@
 
   // ---------- Tiện ích ----------
   let henGio;
-  function bao(chu) {
+  function bao(chu, hoanTac) {
     const el = $("#thongBao");
-    el.textContent = chu;
+    $("#thongBaoChu").textContent = chu;
+    const nut = $("#nutHoanTac");
+    nut.hidden = !hoanTac;
+    nut.onclick = () => { nut.hidden = true; el.classList.remove("hien"); hoanTac && hoanTac(); };
     el.classList.add("hien");
     clearTimeout(henGio);
-    henGio = setTimeout(() => el.classList.remove("hien"), 2000);
+    henGio = setTimeout(() => el.classList.remove("hien"), hoanTac ? 6000 : 2000);
   }
 
   function datGiaoDien(g) {
@@ -299,6 +388,15 @@
   $("#formTim").onsubmit = (e) => { e.preventDefault(); dongVideo(); veTrangChu(); window.scrollTo({ top: 0 }); };
   $("#oTim").oninput = () => { if (!dangXem) veTrangChu(); };
   $("#nutThich").onclick = () => dangXem && doiYeuThich(dangXem.id);
+  $("#nutXoaDangXem").onclick = () => dangXem && xoaVideo(dangXem);
+  $("#nutKhoiPhuc").onclick = () => {
+    if (!confirm(`Lấy lại ${daXoa.size} video có sẵn đã xoá?`)) return;
+    daXoa.clear();
+    ghi(KHOA_DA_XOA, []);
+    document.body.classList.remove("mo-menu");
+    veTatCa();
+    bao("Đã lấy lại các video ♻️");
+  };
   $("#nutQuayLai").onclick = () => { dongVideo(); veTatCa(); };
   $("#nutThem").onclick = moHopThem;
   $("#nutHuy").onclick = () => $("#hopThem").close();
