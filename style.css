@@ -146,6 +146,36 @@ body.thu-gon .noi-dung { margin-left: 0; }
 .loi-phat p { margin: 0 0 6px; max-width: 460px; line-height: 1.5; }
 .loi-phat .nut-them { display: inline-flex; align-items: center; text-decoration: none; }
 a.nut-tron { display: inline-flex; align-items: center; text-decoration: none; color: var(--chu); }
+/* Sửa danh mục */
+.tieu-de-ben { display: flex; align-items: center; justify-content: space-between; }
+.nut-sua-dm, .nut-sua-tieu-de {
+  border: 0; border-radius: 14px; padding: 3px 10px; font-size: 12px; font-weight: 500;
+  background: var(--nen-phu); color: var(--chu-nhat);
+}
+.nut-sua-dm:hover, .nut-sua-tieu-de:hover { background: var(--nen-phu-2); color: var(--chu); }
+.nut-sua-tieu-de { opacity: 0; transition: opacity .15s; }
+.danh-muc > h2:hover .nut-sua-tieu-de, .nut-sua-tieu-de:focus-visible { opacity: 1; }
+@media (hover: none) { .nut-sua-tieu-de { opacity: 1; } }
+dialog.hop-rong { width: min(520px, calc(100vw - 32px)); }
+.huong-dan { margin: -8px 0 14px; color: var(--chu-nhat); font-size: 14px; }
+.ds-sua-dm { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 8px; max-height: 55vh; overflow-y: auto; }
+.ds-sua-dm li {
+  display: flex; align-items: center; gap: 8px; padding: 6px 8px;
+  border: 1px solid var(--vien); border-radius: 12px; background: var(--nen);
+}
+.ds-sua-dm li.dang-keo { opacity: .4; }
+.ds-sua-dm li.tha-vao { border-color: var(--chinh); box-shadow: 0 0 0 2px rgba(255, 61, 110, .25); }
+.ds-sua-dm .tay-keo { cursor: grab; color: var(--chu-nhat); font-size: 20px; padding: 0 4px; user-select: none; }
+.ds-sua-dm input { margin: 0; height: 36px; }
+.ds-sua-dm .o-bieu-tuong { width: 52px; flex: none; text-align: center; padding: 0 4px; font-size: 18px; }
+.ds-sua-dm .o-ten-dm { flex: 1; min-width: 0; }
+.ds-sua-dm .so-video { flex: none; font-size: 12px; color: var(--chu-nhat); width: 52px; text-align: right; }
+.nut-mui { width: 32px; height: 32px; flex: none; border: 0; border-radius: 8px; background: var(--nen-phu); }
+.nut-mui:hover:not(:disabled) { background: var(--nen-phu-2); }
+.nut-mui:disabled { opacity: .3; cursor: default; }
+.nhom-nut .gian { flex: 1; }
+@media (max-width: 520px) { .ds-sua-dm .so-video { display: none; } }
+
 .thong-bao { display: flex; align-items: center; gap: 16px; }
 #nutHoanTac { border: 0; background: none; color: #ffb3c6; font-weight: 700; padding: 0; }
 .khu-xem h1 { font-size: 21px; margin: 14px 0 10px; }

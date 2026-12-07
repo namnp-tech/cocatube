@@ -11,11 +11,24 @@
   let videoThem = doc(KHOA_THEM, []);      // [{id, ten, kenh, dm, dmTen}]
   let yeuThich = new Set(doc(KHOA_THICH, []));
   let daXoa = new Set(doc(KHOA_DA_XOA, [])); // "danhmuc|id" của video có sẵn đã bị xoá
+  const KHOA_SUA_DM = "cocatube-sua-danh-muc";
+  let suaDm = Object.assign({ ten: {}, bieuTuong: {}, thuTu: [] }, doc(KHOA_SUA_DM, {})); // tên, biểu tượng, thứ tự do Coca đặt
   let dangXem = null;
   let boLoc = "tat-ca";
 
   // ---------- Dữ liệu ----------
+  // Danh mục sau khi áp tên, biểu tượng và thứ tự Coca đã sửa
   function layDanhMuc() {
+    const ds = layDanhMucGoc();
+    for (const d of ds) {
+      if (suaDm.ten[d.id]) d.ten = suaDm.ten[d.id];
+      if (suaDm.bieuTuong[d.id]) d.bieuTuong = suaDm.bieuTuong[d.id];
+    }
+    const viTri = (d, i) => { const k = suaDm.thuTu.indexOf(d.id); return k < 0 ? 10000 + i : k; };
+    return ds.map((d, i) => [viTri(d, i), d]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+  }
+
+  function layDanhMucGoc() {
     const ds = DANH_MUC_MAC_DINH.map((d) => ({
       ...d,
       videos: d.videos.filter((v) => !daXoa.has(d.id + "|" + v.id)).map((v) => ({ ...v, dm: d.id }))
@@ -83,11 +96,12 @@
     bao("Đã xoá video 🗑️", () => { hoanTac(); veTatCa(); bao("Đã lấy lại video"); });
   }
 
-  function khuDanhMuc(id, tieuDe, videos) {
+  function khuDanhMuc(id, tieuDe, videos, choSua = false) {
     const sec = document.createElement("section");
     sec.className = "danh-muc";
     sec.id = "dm-" + id;
-    sec.innerHTML = `<h2>${tieuDe} <small>${videos.length} video</small></h2>`;
+    sec.innerHTML = `<h2>${tieuDe} <small>${videos.length} video</small>${choSua ? '<button class="nut-sua-tieu-de" title="Đổi tên và sắp xếp danh mục">✏️ Sửa</button>' : ""}</h2>`;
+    if (choSua) sec.querySelector(".nut-sua-tieu-de").onclick = () => moHopDanhMuc(id);
     const luoi = document.createElement("div");
     luoi.className = "luoi";
     videos.forEach((v) => luoi.appendChild(theVideo(v)));
@@ -103,7 +117,7 @@
       const a = document.createElement("a");
       a.className = "muc-ben";
       a.dataset.di = d.id;
-      a.innerHTML = `${d.bieuTuong} <span>${thoat(d.ten)}</span><span class="so">${d.videos.length}</span>`;
+      a.innerHTML = `${thoat(d.bieuTuong)} <span>${thoat(d.ten)}</span><span class="so">${d.videos.length}</span>`;
       nav.appendChild(a);
     }
     document.querySelectorAll(".muc-ben[data-di]").forEach((a) => {
@@ -159,7 +173,7 @@
     }
     for (const d of layDanhMuc()) {
       if (boLoc !== "tat-ca" && boLoc !== d.id) continue;
-      khu.appendChild(khuDanhMuc(d.id, `${d.bieuTuong} ${thoat(d.ten)}`, d.videos));
+      khu.appendChild(khuDanhMuc(d.id, `${thoat(d.bieuTuong)} ${thoat(d.ten)}`, d.videos, true));
     }
   }
 
@@ -311,7 +325,7 @@
   // ---------- Thêm video ----------
   function moHopThem() {
     const sel = $("#oDanhMuc");
-    sel.innerHTML = layDanhMuc().map((d) => `<option value="${d.id}">${d.bieuTuong} ${thoat(d.ten)}</option>`).join("")
+    sel.innerHTML = layDanhMuc().map((d) => `<option value="${d.id}">${thoat(d.bieuTuong)} ${thoat(d.ten)}</option>`).join("")
       + '<option value="__moi">＋ Danh mục mới...</option>';
     if (boLoc !== "tat-ca" && boLoc !== "yeu-thich") sel.value = boLoc;
     $("#nhanDmMoi").hidden = true;
@@ -354,6 +368,83 @@
     bao("Đã thêm video mới 🎉");
   }
 
+  // ---------- Đổi tên và sắp xếp danh mục ----------
+  let nhapDm = [];   // bản nháp trong hộp, chỉ lưu khi bấm Lưu
+  let dangKeo = null;
+
+  function moHopDanhMuc(oChon) {
+    nhapDm = layDanhMuc().map((d) => ({ id: d.id, ten: d.ten, bieuTuong: d.bieuTuong, so: d.videos.length }));
+    $("#loiDanhMuc").textContent = "";
+    veHopDanhMuc();
+    $("#hopDanhMuc").showModal();
+    const o = oChon && document.querySelector(`#dsSuaDm li[data-id="${CSS.escape(oChon)}"] .o-ten-dm`);
+    if (o) { o.focus(); o.select(); }
+  }
+
+  function veHopDanhMuc() {
+    const ul = $("#dsSuaDm");
+    ul.innerHTML = "";
+    nhapDm.forEach((d, i) => {
+      const li = document.createElement("li");
+      li.dataset.id = d.id;
+      li.innerHTML = `
+        <span class="tay-keo" title="Kéo để đổi chỗ">⠿</span>
+        <input class="o-bieu-tuong" maxlength="4" aria-label="Biểu tượng" value="${thoat(d.bieuTuong)}">
+        <input class="o-ten-dm" maxlength="30" aria-label="Tên danh mục" value="${thoat(d.ten)}">
+        <span class="so-video">${d.so} video</span>
+        <button type="button" class="nut-mui len" title="Lên trên" ${i === 0 ? "disabled" : ""}>▲</button>
+        <button type="button" class="nut-mui xuong" title="Xuống dưới" ${i === nhapDm.length - 1 ? "disabled" : ""}>▼</button>`;
+      li.querySelector(".o-ten-dm").oninput = (e) => { d.ten = e.target.value; };
+      li.querySelector(".o-bieu-tuong").oninput = (e) => { d.bieuTuong = e.target.value; };
+      li.querySelector(".len").onclick = () => doiCho(i, i - 1, ".len");
+      li.querySelector(".xuong").onclick = () => doiCho(i, i + 1, ".xuong");
+
+      // Kéo thả: chỉ kéo được khi nắm vào ⠿ (để vẫn gõ chữ bình thường trong ô)
+      const tay = li.querySelector(".tay-keo");
+      tay.onpointerdown = () => { li.draggable = true; };
+      li.addEventListener("dragstart", (e) => { dangKeo = i; li.classList.add("dang-keo"); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", d.id); });
+      li.addEventListener("dragend", () => { li.draggable = false; li.classList.remove("dang-keo"); dangKeo = null; ul.querySelectorAll(".tha-vao").forEach((x) => x.classList.remove("tha-vao")); });
+      li.addEventListener("dragover", (e) => { if (dangKeo === null) return; e.preventDefault(); li.classList.add("tha-vao"); });
+      li.addEventListener("dragleave", () => li.classList.remove("tha-vao"));
+      li.addEventListener("drop", (e) => { e.preventDefault(); if (dangKeo !== null && dangKeo !== i) doiCho(dangKeo, i); });
+      ul.appendChild(li);
+    });
+  }
+
+  function doiCho(tu, den, giuNut) {
+    if (den < 0 || den >= nhapDm.length) return;
+    const [d] = nhapDm.splice(tu, 1);
+    nhapDm.splice(den, 0, d);
+    veHopDanhMuc();
+    // Giữ con trỏ ở nút vừa bấm để bấm tiếp được nhiều lần
+    const nut = giuNut && document.querySelector(`#dsSuaDm li[data-id="${CSS.escape(d.id)}"] ${giuNut}`);
+    if (nut && !nut.disabled) nut.focus();
+  }
+
+  function luuDanhMuc(e) {
+    e.preventDefault();
+    const tenTrung = new Set();
+    for (const d of nhapDm) {
+      d.ten = d.ten.trim();
+      d.bieuTuong = d.bieuTuong.trim();
+      if (!d.ten) { $("#loiDanhMuc").textContent = "Tên danh mục không được để trống."; return; }
+      const k = d.ten.toLowerCase();
+      if (tenTrung.has(k)) { $("#loiDanhMuc").textContent = `Có hai danh mục cùng tên "${d.ten}".`; return; }
+      tenTrung.add(k);
+    }
+    const goc = Object.fromEntries(layDanhMucGoc().map((d) => [d.id, d]));
+    suaDm = { ten: {}, bieuTuong: {}, thuTu: nhapDm.map((d) => d.id) };
+    for (const d of nhapDm) {
+      if (goc[d.id] && d.ten !== goc[d.id].ten) suaDm.ten[d.id] = d.ten;
+      if (goc[d.id] && d.bieuTuong !== goc[d.id].bieuTuong) suaDm.bieuTuong[d.id] = d.bieuTuong || "📁";
+    }
+    ghi(KHOA_SUA_DM, suaDm);
+    $("#hopDanhMuc").close();
+    veTatCa();
+    if (dangXem) $("#dmDangXem").textContent = layDanhMuc().find((d) => d.id === dangXem.dm)?.ten || "";
+    bao("Đã lưu danh mục ✅");
+  }
+
   // ---------- Tiện ích ----------
   let henGio;
   function bao(chu, hoanTac) {
@@ -388,6 +479,14 @@
   $("#formTim").onsubmit = (e) => { e.preventDefault(); dongVideo(); veTrangChu(); window.scrollTo({ top: 0 }); };
   $("#oTim").oninput = () => { if (!dangXem) veTrangChu(); };
   $("#nutThich").onclick = () => dangXem && doiYeuThich(dangXem.id);
+  $("#nutSuaDmBen").onclick = () => { document.body.classList.remove("mo-menu"); moHopDanhMuc(); };
+  $("#formDanhMuc").onsubmit = luuDanhMuc;
+  $("#nutHuyDm").onclick = () => $("#hopDanhMuc").close();
+  $("#nutMacDinhDm").onclick = () => {
+    nhapDm = layDanhMucGoc().map((d) => ({ id: d.id, ten: d.ten, bieuTuong: d.bieuTuong, so: d.videos.length }));
+    $("#loiDanhMuc").textContent = "";
+    veHopDanhMuc();
+  };
   $("#nutXoaDangXem").onclick = () => dangXem && xoaVideo(dangXem);
   $("#nutKhoiPhuc").onclick = () => {
     if (!confirm(`Lấy lại ${daXoa.size} video có sẵn đã xoá?`)) return;

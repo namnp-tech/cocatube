@@ -9,6 +9,8 @@ Trang xem video YouTube yêu thích, giao diện giống YouTube, chia theo danh
   Video thêm bằng nút này chỉ lưu trên trình duyệt của máy đang dùng.
 - Bấm 🗑️ trên video (hoặc nút **Xoá khỏi danh mục** khi đang xem) để xoá video khỏi danh mục.
   Xoá nhầm thì bấm **Hoàn tác** ngay sau đó, hoặc **♻️ Lấy lại video đã xoá** ở menu trái.
+- Bấm **✏️ Sửa** (cạnh chữ "Danh mục" ở menu trái, hoặc cạnh tên danh mục) để đổi tên, đổi biểu tượng
+  và sắp xếp danh mục: kéo ⠿ hoặc bấm ▲ ▼, rồi bấm **Lưu**. Nút **↺ Như ban đầu** trả lại tên và thứ tự gốc.
 - Video nào YouTube không cho phát trong trang thì sẽ hiện nút **Xem trên YouTube**.
 - Nút 🌙 đổi giao diện sáng/tối.
 
